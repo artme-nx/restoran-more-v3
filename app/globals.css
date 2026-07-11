@@ -1,0 +1,112 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-deep: var(--deep);
+  --color-deep-raised: var(--deep-raised);
+  --color-deep-foreground: var(--deep-foreground);
+  --color-deep-muted-foreground: var(--deep-muted-foreground);
+  --color-deep-border: var(--deep-border);
+  --color-tide: var(--tide);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --font-display: var(--type-display);
+  --font-sans: var(--type-sans);
+  --font-mono: var(--type-mono);
+  --radius: var(--radius);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--type-sans);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--deep);
+}
+
+/* ---- Ribbon primitives: full-bleed horizontal bands, edge to edge ---- */
+.ribbon {
+  width: 100%;
+  position: relative;
+}
+
+.ribbon-inset {
+  padding-inline: clamp(1.25rem, 6vw, 5rem);
+}
+
+.text-label {
+  font-family: var(--type-mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.font-display {
+  font-family: var(--type-display);
+}
+
+/* ---- Photo ribbon treatment: quiet desaturation + sea-tide color wash so
+   every photo reads as one coherent palette rather than raw stock photos ----
+   NOTE: no `position` here on purpose. Tailwind v4 utilities live in a
+   cascade layer, so any unlayered custom rule (like this one) always wins
+   the cascade over a Tailwind utility class regardless of source order —
+   a `position: relative` here would silently clobber the `absolute` utility
+   applied alongside `.tide-frame` in hero/panorama/location ribbons, collapsing
+   those full-bleed photo containers to the image's intrinsic height instead
+   of stretching to fill the section. Every call site sets its own position
+   utility explicitly (relative in gallery-ribbon, absolute elsewhere). */
+.tide-frame {
+  overflow: hidden;
+}
+
+.tide-frame img {
+  filter: saturate(0.92) contrast(1.03);
+}
+
+.tide-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--deep) 28%, transparent) 0%,
+    color-mix(in srgb, var(--deep) 4%, transparent) 35%,
+    color-mix(in srgb, var(--deep) 4%, transparent) 65%,
+    color-mix(in srgb, var(--deep) 42%, transparent) 100%
+  );
+  pointer-events: none;
+}
+
+/* ---- Reveal-on-scroll: content visible by default, GSAP enhances if JS runs ---- */
+.reveal {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
